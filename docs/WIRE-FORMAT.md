@@ -48,7 +48,8 @@ is always one JSON object per node.
 
 ## Annotations
 
-`AnnotationSet` is an ordered string-to-string map. The field is omitted
+`AnnotationSet` is an object whose `entries` field holds an ordered
+string-to-string map. The `annotations` field is omitted
 entirely when empty, which is the case for all nodes produced by the
 parsers in v0.4.0. Deserializing a missing `annotations` field yields an
 empty set (backward compatible).
@@ -58,11 +59,16 @@ empty set (backward compatible).
   "kind": "Variable",
   "value": "x",
   "annotations": {
-    "unit": "m/s",
-    "source": "input"
+    "entries": {
+      "source": "input",
+      "unit": "m/s"
+    }
   }
 }
 ```
+
+Keys placed directly in `annotations`, outside `entries`, are ignored when
+reading.
 
 Future releases of thales will populate this field. Third-party consumers
 must treat unrecognized annotation keys as opaque strings and must not
