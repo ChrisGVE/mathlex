@@ -140,14 +140,16 @@ impl LatexParser {
 
             "partial" => Ok(Expression::variable("partial".to_string()).into()),
 
-            // Single-argument functions
+            // Named functions, including every command `to_latex` writes for one
             "sin" | "cos" | "tan" | "sec" | "csc" | "cot" | "arcsin" | "arccos" | "arctan"
-            | "sinh" | "cosh" | "tanh" | "exp" | "det" | "min" | "max" | "gcd" | "lcm" | "abs"
-            | "floor" | "ceil" | "sgn" | "trunc" | "rad" | "deg" => {
-                let arg = self.parse_function_arg()?;
+            | "arcsec" | "arccsc" | "arccot" | "sinh" | "cosh" | "tanh" | "sech" | "csch"
+            | "coth" | "exp" | "lg" | "det" | "dim" | "ker" | "hom" | "arg" | "min" | "max"
+            | "sup" | "inf" | "limsup" | "liminf" | "gcd" | "lcm" | "abs" | "floor" | "ceil"
+            | "sgn" | "trunc" | "rad" | "deg" => {
+                let args = self.parse_function_args()?;
                 Ok(ExprKind::Function {
                     name: cmd.to_string(),
-                    args: vec![arg],
+                    args,
                 }
                 .into())
             }
@@ -173,7 +175,8 @@ impl LatexParser {
     /// Parses `\operatorname{name}` as a named function call.
     ///
     /// Reads the function name from the braced argument, then parses the
-    /// function argument (braced, parenthesized, or unbraced primary).
+    /// function arguments (see [`Self::parse_function_args`]). The name starts
+    /// with a letter and may contain digits, as in `atan2`.
     pub(super) fn parse_operatorname_command(&mut self, span: Span) -> ParseResult<Expression> {
         // Read the operator name from {name}
         self.consume(LatexToken::LBrace)?;
@@ -192,6 +195,13 @@ impl LatexParser {
                     self.next();
                     name.push(ch);
                 }
+                LatexToken::Number(digits)
+                    if !name.is_empty() && digits.chars().all(|c| c.is_ascii_digit()) =>
+                {
+                    let digits = digits.clone();
+                    self.next();
+                    name.push_str(&digits);
+                }
                 _ => {
                     return Err(ParseError::custom(
                         r"\operatorname{} must contain a plain name".to_string(),
@@ -207,12 +217,8 @@ impl LatexParser {
                 Some(span),
             ));
         }
-        let arg = self.parse_function_arg()?;
-        Ok(ExprKind::Function {
-            name,
-            args: vec![arg],
-        }
-        .into())
+        let args = self.parse_function_args()?;
+        Ok(ExprKind::Function { name, args }.into())
     }
 
     /// Parses a parenthesized three-argument function: `\name(a, b, c)`.
@@ -232,6 +238,22 @@ impl LatexParser {
             args: vec![first, second, third],
         }
         .into())
+    }
+
+    /// Parses the arguments of a named function: a parenthesized,
+    /// comma-separated list, or a single braced or unbraced argument.
+    pub(super) fn parse_function_args(&mut self) -> ParseResult<Vec<Expression>> {
+        if !self.check(&LatexToken::LParen) {
+            return Ok(vec![self.parse_function_arg()?]);
+        }
+        self.next(); // consume (
+        let mut args = vec![self.parse_expression()?];
+        while self.check(&LatexToken::Comma) {
+            self.next(); // consume ,
+            args.push(self.parse_expression()?);
+        }
+        self.consume(LatexToken::RParen)?;
+        Ok(args)
     }
 
     /// Parses a function argument (either braced or a primary expression).

@@ -221,7 +221,7 @@ public struct MathExpression {
   /// ```swift
   /// let expr = try MathExpression.parse("x + 1")
   /// let json = try expr.toJSON()
-  /// // {"Binary":{"op":"Add","left":{"Variable":"x"},"right":{"Integer":1}}}
+  /// // {"kind":"Binary","value":{"left":{"kind":"Variable","value":"x"},"op":{"kind":"Add"},"right":{"kind":"Integer","value":1}}}
   /// ```
   ///
   /// - Returns: A compact JSON string representing the AST
@@ -245,8 +245,8 @@ public struct MathExpression {
   /// let expr = try MathExpression.parse("x + 1")
   /// let json = try expr.toJSONPretty()
   /// // {
-  /// //   "Binary": {
-  /// //     "op": "Add",
+  /// //   "kind": "Binary",
+  /// //   "value": {
   /// //     ...
   /// //   }
   /// // }

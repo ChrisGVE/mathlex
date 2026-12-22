@@ -38,14 +38,19 @@ pub struct IntegralBounds {
 ///
 /// # Examples
 ///
-/// ```ignore
-/// // Bounds for ∬_[0,1]×[0,2] f(x,y) dy dx
-/// MultipleBounds {
-///     bounds: vec![
-///         IntegralBounds { lower: 0, upper: 1 },  // x bounds
-///         IntegralBounds { lower: 0, upper: 2 },  // y bounds
-///     ],
-/// }
+/// ```
+/// use mathlex::ast::{Expression, IntegralBounds, MultipleBounds};
+///
+/// let range = |lower, upper| IntegralBounds {
+///     lower: Box::new(Expression::integer(lower)),
+///     upper: Box::new(Expression::integer(upper)),
+/// };
+///
+/// // Bounds for ∬_[0,1]×[0,2] f(x,y) dx dy
+/// let region = MultipleBounds {
+///     bounds: vec![range(0, 1), range(0, 2)],
+/// };
+/// assert_eq!(region.bounds.len(), 2);
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

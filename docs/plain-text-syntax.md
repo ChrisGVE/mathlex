@@ -110,8 +110,8 @@ Unicode alternatives: `x ≤ y`, `x ≥ y`, `x ≠ y`
 | `exp(x)` | `\exp\left(x\right)` | Exponential |
 | `ln(x)` | `\ln\left(x\right)` | Natural logarithm |
 | `log(x)` | `\log\left(x\right)` | Natural logarithm (CAS convention) |
-| `log(b, x)` | `\log_{b}\left(x\right)` | Logarithm base *b* |
-| `lg(x)` | `\log_2\left(x\right)` | Binary logarithm (alias: `log2`) |
+| `log(x, b)` | `\log_{b}{x}` | Logarithm of *x* in base *b*; the argument comes first |
+| `lg(x)` | `\lg\left(x\right)` | Binary logarithm (alias: `log2`) |
 
 ### 5.5 Other Standard Functions
 

@@ -2,7 +2,7 @@
 
 mod advanced;
 
-pub(crate) use crate::ast::precedence::{needs_parens, precedence};
+pub(crate) use crate::ast::precedence::needs_parens;
 pub(crate) use advanced::{fmt_calculus, fmt_linear_algebra, fmt_logic_sets, fmt_relations};
 
 use crate::ast::{ExprKind, Expression, UnaryOp};

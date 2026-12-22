@@ -14,6 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Empty literals, rows of different lengths, rows mixed with plain elements, and
   more than two levels of brackets are parse errors.
 
+### Fixed
+
+- `parse_latex` accepts every function call that `to_latex` writes. New
+  commands: `\lg`, `\arcsec`, `\arccsc`, `\arccot`, `\sech`, `\csch`,
+  `\coth`, `\dim`, `\ker`, `\hom`, `\arg`, `\sup`, `\inf`, `\limsup`, and
+  `\liminf`. Named functions take several arguments, as in `\max(a, b)`, and
+  `\operatorname` names may contain digits, as in `atan2`. (#5)
+- The plain-text syntax reference gives two-argument logarithms in the order
+  the parsers use, `log(x, b)`. It had them reversed. (#4)
+- The Swift integration example decodes the JSON format introduced in 0.4.0. It
+  now compiles, knows the function names the parser emits (`arcsin`, `lg`,
+  `sgn`), and treats one-argument `log` as the natural logarithm. The package
+  builds and tests it, without shipping it in the `MathLex` product.
+
 ## [0.4.1] - 2026-05-02
 
 ### Fixed

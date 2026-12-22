@@ -22,7 +22,9 @@ the JSON AST produced by mathlex.
 
 | File | Purpose |
 |------|---------|
-| `MathLexExpression.swift` | Complete `Decodable` types mirroring the Rust AST |
+| `MathLexExpression.swift` | Swift types mirroring the Rust AST |
+| `MathLexExpression+Decodable.swift` | `Decodable` conformance |
+| `MathLexExpression+Payloads.swift` | Shapes of the `value` field |
 | `Evaluator.swift` | Working `Double` evaluator for numeric expressions |
 | `ComplexEvaluator.swift` | Skeleton showing how Complex evaluation would extend the pattern |
 
@@ -50,15 +52,26 @@ let result = try evaluator.evaluate(ast, env: ["x": Double.pi / 4])
 
 ## JSON format
 
-mathlex uses serde's externally-tagged format. Every expression is a single-key
-JSON object where the key is the variant name:
+Every expression is a JSON object with the variant name in `kind` and its data in
+`value`. Operators and constants use the same form:
 
 ```json
-{ "Binary": { "op": "Add", "left": { "Variable": "x" }, "right": { "Integer": 1 } } }
+{
+  "kind": "Binary",
+  "value": {
+    "op": { "kind": "Add" },
+    "left": { "kind": "Variable", "value": "x" },
+    "right": { "kind": "Integer", "value": 1 }
+  }
+}
 ```
 
-Unit variants (`Nabla`, `EmptySet`) serialize as bare strings. See
-`docs/json-ast-schema.md` in the mathlex repository for the full reference.
+Unit variants (`Nabla`, `EmptySet`) have no `value`. A node can also carry
+`annotations`; this decoder accepts and ignores them. See `docs/WIRE-FORMAT.md` in
+the mathlex repository for the full reference.
+
+The package builds these files as the `NumericSwiftExample` target, and
+`swift/Tests/NumericSwiftExampleTests` decodes every golden fixture with them.
 
 ## Extending to other numeric types
 

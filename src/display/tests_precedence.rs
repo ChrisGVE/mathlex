@@ -1,7 +1,7 @@
 /// Tests for precedence helpers and unary-with-binary-operand patterns.
 use crate::ast::{BinaryOp, ExprKind, Expression, UnaryOp};
 
-use crate::display::helpers::{needs_parens, precedence};
+use crate::ast::precedence::{needs_parens, precedence};
 
 // Tests for precedence helper
 

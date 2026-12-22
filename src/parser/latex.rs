@@ -64,11 +64,17 @@
 //!
 //! # Example
 //!
-//! ```ignore
+//! ```
+//! use mathlex::ast::{BinaryOp, ExprKind, Expression};
 //! use mathlex::parser::parse_latex;
 //!
 //! let expr = parse_latex(r"\frac{1}{2}").unwrap();
-//! // Returns: Binary { op: Div, left: Integer(1), right: Integer(2) }
+//! let half = ExprKind::Binary {
+//!     op: BinaryOp::Div,
+//!     left: Box::new(Expression::integer(1)),
+//!     right: Box::new(Expression::integer(2)),
+//! };
+//! assert_eq!(expr.kind, half);
 //! ```
 
 use std::collections::HashSet;

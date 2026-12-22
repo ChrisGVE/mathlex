@@ -158,13 +158,13 @@ public struct Evaluator {
   /// or wrong argument counts so the caller can produce a typed error.
   private func applyBuiltin(_ name: String, _ args: [Double]) -> Double? {
     switch (name, args.count) {
-    // Trigonometric
+    // Trigonometric. The parser rewrites asin, acos, and atan to the arc names.
     case ("sin", 1): return sin(args[0])
     case ("cos", 1): return cos(args[0])
     case ("tan", 1): return tan(args[0])
-    case ("asin", 1): return asin(args[0])
-    case ("acos", 1): return acos(args[0])
-    case ("atan", 1): return atan(args[0])
+    case ("arcsin", 1), ("asin", 1): return asin(args[0])
+    case ("arccos", 1), ("acos", 1): return acos(args[0])
+    case ("arctan", 1), ("atan", 1): return atan(args[0])
     case ("atan2", 2): return atan2(args[0], args[1])
     case ("sinh", 1): return sinh(args[0])
     case ("cosh", 1): return cosh(args[0])
@@ -175,17 +175,17 @@ public struct Evaluator {
     case ("pow", 2): return pow(args[0], args[1])
     // Exponential and logarithmic
     case ("exp", 1): return exp(args[0])
-    case ("ln", 1): return log(args[0])
-    case ("log", 1): return log10(args[0])
+    case ("ln", 1), ("log", 1): return log(args[0])
+    // log(x, b): the base is the second argument
     case ("log", 2): return log(args[0]) / log(args[1])
-    case ("log2", 1): return log2(args[0])
+    case ("lg", 1), ("log2", 1): return log2(args[0])
     // Rounding and clamping
     case ("abs", 1): return abs(args[0])
     case ("ceil", 1): return ceil(args[0])
     case ("floor", 1): return floor(args[0])
     case ("round", 1): return Foundation.round(args[0])
     case ("trunc", 1): return trunc(args[0])
-    case ("sign", 1): return args[0] < 0 ? -1 : (args[0] > 0 ? 1 : 0)
+    case ("sgn", 1), ("sign", 1): return args[0] < 0 ? -1 : (args[0] > 0 ? 1 : 0)
     // clamp(x, lo, hi)
     case ("clamp", 3): return min(max(args[0], args[1]), args[2])
     // lerp(a, b, t) — linear interpolation
