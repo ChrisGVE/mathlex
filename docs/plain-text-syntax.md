@@ -33,6 +33,9 @@ Conventions adopted here follow a cross-CAS survey of Mathematica, SymPy, Maple,
 | `-inf` | `-\infty` | -&infin; | `Constant(NegInfinity)` |
 | `nan` | `\text{NaN}` | NaN | `Constant(NaN)` |
 
+`infinity` is the same as `inf`. These words are read in any case: `Inf`,
+`Infinity`, `NaN`, and `NAN` are constants too, not variables.
+
 ## 3. Arithmetic Operators
 
 | Plain Text | LaTeX | Rendered | Notes |

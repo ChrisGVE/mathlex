@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   internal names, and report a missing token at the end as
   `ParseErrorKind::UnexpectedEof`: `\frac{1}{2` gives `unexpected end of input,
   expected }`. It gave `unexpected token 'Eof', expected RBrace`. (#11)
+- `infinity` is read as the constant, like `inf`, and `inf`, `infinity`, and
+  `nan` are read in any case. Plain text turned `Infinity` and `NAN` into
+  variables without an error. LaTeX accepts the same words in `\text{}` and
+  `\mathrm{}`. (#10)
 
 ## [0.4.1] - 2026-05-02
 

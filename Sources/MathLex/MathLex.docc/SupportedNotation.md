@@ -32,8 +32,11 @@ LaTeX: `x`, `\theta`, `\alpha`, `\beta`
 - Pi: `pi` (plain text), `\pi` (LaTeX)
 - Euler's number: `e` (both formats), `\mathrm{e}` (LaTeX explicit)
 - Imaginary unit: `i` (both formats), `\mathrm{i}`, `\imath` (LaTeX explicit)
-- Infinity: `inf` or `∞` (plain text), `\infty` (LaTeX)
+- Infinity: `inf`, `infinity`, or `∞` (plain text), `\infty` or `\text{inf}` (LaTeX)
 - Negative infinity: `-inf` or `-∞` (plain text), `-\infty` (LaTeX) — parsed as `Constant(NegInfinity)`
+- Not a number: `nan` (plain text), `\text{NaN}` (LaTeX)
+
+The words `inf`, `infinity`, and `nan` are read in any case.
 
 > Note: In LaTeX, `e` and `i` are context-aware. They default to constants but become variables when bound in scopes like `\sum_{i=1}^n` or `\prod_{e=1}^n`. Use `\mathrm{e}` or `\mathrm{i}` to force constant interpretation.
 

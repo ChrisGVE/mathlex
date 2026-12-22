@@ -1,6 +1,7 @@
 //! Primary expression parsing: atoms, identifiers, functions, vectors, subscripts.
 
 use super::*;
+use crate::parser::non_finite_constant;
 
 /// Normalizes function name aliases to their canonical mathlex names.
 ///
@@ -244,12 +245,13 @@ impl TextParser {
     }
 
     pub(super) fn identifier_to_expression(&self, name: String) -> Expression {
+        if let Some(constant) = non_finite_constant(&name) {
+            return ExprKind::Constant(constant).into();
+        }
         match name.as_str() {
             "pi" => ExprKind::Constant(MathConstant::Pi).into(),
             "e" => ExprKind::Constant(MathConstant::E).into(),
             "i" => ExprKind::Constant(MathConstant::I).into(),
-            "inf" => ExprKind::Constant(MathConstant::Infinity).into(),
-            "nan" | "NaN" => ExprKind::Constant(MathConstant::NaN).into(),
             _ => ExprKind::Variable(name).into(),
         }
     }

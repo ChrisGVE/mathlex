@@ -101,13 +101,14 @@ impl fmt::Display for MathFloat {
 ///   (also serves as quaternion basis vector i)
 /// - **`J`**: Quaternion basis vector j, parsed from `\mathbf{j}` or in quaternion context
 /// - **`K`**: Quaternion basis vector k, parsed from `\mathbf{k}` or in quaternion context
-/// - **`Infinity`**: Parsed from `∞` (Unicode) or `\infty` (LaTeX)
+/// - **`Infinity`**: Parsed from `∞`, `inf`, or `infinity` (plain text), or from
+///   `\infty`, `\text{inf}`, or `\mathrm{inf}` (LaTeX). The words are read in any case.
 /// - **`NegInfinity`**: Produced by parsers when unary minus is applied to infinity.
 ///   Both `-∞` / `-inf` (plain text) and `-\infty` (LaTeX) parse directly as
 ///   `Constant(NegInfinity)`.
-/// - **`NaN`**: Not-a-Number. Parsed from `nan` or `NaN` (plain text) or
-///   `\text{NaN}`, `\text{nan}`, `\mathrm{NaN}` (LaTeX). Represents an
-///   indeterminate or undefined numeric result.
+/// - **`NaN`**: Not-a-Number. Parsed from `nan` (plain text), `\text{nan}`, or
+///   `\mathrm{nan}` (LaTeX), in any case. Represents an indeterminate or
+///   undefined numeric result.
 ///
 /// ## Quaternion Context
 ///
