@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct AnnotationSet {
+    /// Annotation values by key.
     #[cfg_attr(
         feature = "serde",
         serde(default, skip_serializing_if = "BTreeMap::is_empty")
@@ -18,18 +19,22 @@ pub struct AnnotationSet {
 }
 
 impl AnnotationSet {
+    /// Creates an empty set.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Returns `true` when the set has no entries.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
+    /// Adds an entry, replacing any previous value for the key.
     pub fn insert(&mut self, key: impl Into<String>, value: impl Into<String>) {
         self.entries.insert(key.into(), value.into());
     }
 
+    /// Returns the value for a key, if present.
     pub fn get(&self, key: &str) -> Option<&str> {
         self.entries.get(key).map(|s| s.as_str())
     }
