@@ -66,6 +66,18 @@ public func toJSONPretty(_ expr: ExpressionRef) throws -> RustString {
     }
   }()
 }
+public func fromJSON<GenericToRustStr: ToRustStr>(_ json: GenericToRustStr) throws -> Expression {
+  return try json.toRustStr({ jsonAsRustStr in
+    try {
+      let val = __swift_bridge__$expression_from_json(jsonAsRustStr)
+      if val.is_ok {
+        return Expression(ptr: val.ok_or_err!)
+      } else {
+        throw RustString(ptr: val.ok_or_err!)
+      }
+    }()
+  })
+}
 
 public class Expression: ExpressionRefMut {
   var isOwned: Bool = true

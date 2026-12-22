@@ -23,5 +23,6 @@ uintptr_t __swift_bridge__$expression_depth(void* expr);
 uintptr_t __swift_bridge__$expression_node_count(void* expr);
 struct __private__ResultPtrAndPtr __swift_bridge__$expression_to_json(void* expr);
 struct __private__ResultPtrAndPtr __swift_bridge__$expression_to_json_pretty(void* expr);
+struct __private__ResultPtrAndPtr __swift_bridge__$expression_from_json(struct RustStr json);
 
 

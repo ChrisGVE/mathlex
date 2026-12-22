@@ -563,3 +563,35 @@ fn test_json_deserialize_unknown_variant_returns_error() {
     let result: Result<Expression, _> = serde_json::from_str(r#"{"UnknownVariant": 42}"#);
     assert!(result.is_err(), "deserializing unknown variant should fail");
 }
+
+// ----------------------------------------------------------------
+// Import
+// ----------------------------------------------------------------
+
+#[test]
+fn test_from_json_restores_compact_and_pretty_output() {
+    for input in ["2 * x + 3", "sin(x)^2", "-inf", "diff(x^2, x)"] {
+        let expr = parse_text(input).unwrap();
+        for json in [
+            expression_to_json(&expr).unwrap(),
+            expression_to_json_pretty(&expr).unwrap(),
+        ] {
+            assert_eq!(expression_from_json(&json).unwrap(), expr, "{input}");
+        }
+    }
+}
+
+#[test]
+fn test_from_json_keeps_annotations() {
+    let json = r#"{"kind":"Variable","value":"x","annotations":{"entries":{"unit":"m/s"}}}"#;
+    let expr = expression_from_json(json).unwrap();
+    assert_eq!(expression_to_json(&expr).unwrap(), json);
+}
+
+#[test]
+fn test_from_json_rejects_invalid_input() {
+    for json in ["", "not json", "{}", r#"{"kind":"NoSuchKind","value":1}"#] {
+        let error = expression_from_json(json).expect_err(json);
+        assert!(!error.is_empty());
+    }
+}

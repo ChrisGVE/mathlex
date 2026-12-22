@@ -9,9 +9,10 @@
 //!
 //! When both the `ffi` and `serde` features are enabled, [`expression_to_json`]
 //! and [`expression_to_json_pretty`] serialize any `Expression` to a JSON string
-//! following the schema documented in `docs/json-ast-schema.md`. Swift consumers
+//! following the schema documented in `docs/WIRE-FORMAT.md`. Swift consumers
 //! can decode this JSON into `Decodable` types for evaluation or further
 //! processing without needing direct access to the opaque Rust type.
+//! [`expression_from_json`] restores the `Expression`, with its annotations.
 
 #[cfg(feature = "ffi")]
 #[allow(clippy::unnecessary_cast)]
@@ -52,6 +53,9 @@ mod ffi {
 
         #[swift_bridge(swift_name = "toJSONPretty")]
         fn expression_to_json_pretty(expr: &Expression) -> Result<String, String>;
+
+        #[swift_bridge(swift_name = "fromJSON")]
+        fn expression_from_json(json: &str) -> Result<Expression, String>;
     }
 }
 
@@ -165,6 +169,25 @@ pub fn expression_to_json_pretty(expr: &Expression) -> Result<String, String> {
     #[cfg(not(feature = "serde"))]
     {
         let _ = expr;
+        Err("serde feature is not enabled".to_string())
+    }
+}
+
+/// FFI wrapper for restoring an expression from its JSON form.
+///
+/// Accepts the output of [`expression_to_json`] and
+/// [`expression_to_json_pretty`]. Returns an error string if the input is not
+/// valid JSON, does not describe an expression, or nests more than 128 levels
+/// deep, or if the `serde` feature is not enabled.
+#[cfg(feature = "ffi")]
+pub fn expression_from_json(json: &str) -> Result<Expression, String> {
+    #[cfg(feature = "serde")]
+    {
+        serde_json::from_str(json).map_err(|e| e.to_string())
+    }
+    #[cfg(not(feature = "serde"))]
+    {
+        let _ = json;
         Err("serde feature is not enabled".to_string())
     }
 }

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `MathExpression.fromJSON(_:)` in Swift, and `expression_from_json` in the FFI
+  module, restore an expression from the JSON that `toJSON()` writes. (#12)
+
 ### Fixed
 
 - `parse_latex` accepts every function call that `to_latex` writes. New

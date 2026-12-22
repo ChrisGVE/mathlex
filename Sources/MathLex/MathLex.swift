@@ -178,6 +178,33 @@ public struct MathExpression {
     }
   }
 
+  /// Restore an expression from its JSON representation
+  ///
+  /// Reads the output of ``toJSON()`` and ``toJSONPretty()``. Unlike the text and
+  /// LaTeX forms, JSON keeps the exact AST, including annotations.
+  ///
+  /// JSON nested more than 128 levels deep is rejected. A binary operation takes
+  /// two levels, so a sum of more than 64 terms is too deep.
+  ///
+  /// ## Example
+  ///
+  /// ```swift
+  /// let stored = try MathExpression.parse("x + 1").toJSON()
+  /// let expr = try MathExpression.fromJSON(stored)
+  /// ```
+  ///
+  /// - Parameter json: The JSON string to read
+  /// - Returns: The restored `MathExpression`
+  /// - Throws: `MathLexError.parseError` if the input is not the JSON of an expression
+  public static func fromJSON(_ json: String) throws -> MathExpression {
+    do {
+      let expr = try MathLexRust.fromJSON(json)
+      return MathExpression(inner: expr)
+    } catch let error as RustString {
+      throw MathLexError.parseError(error.toString())
+    }
+  }
+
   // MARK: - Conversion
 
   /// A string representation of the expression in plain text format

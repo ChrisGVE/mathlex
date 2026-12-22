@@ -270,6 +270,8 @@ let json = try expr.toJSON()
 // Decode json into your own Decodable types and evaluate
 ```
 
+`MathExpression.fromJSON(_:)` restores a stored expression, including its annotations.
+
 The `serde` feature must be enabled on the Rust side (it is included in the default XCFramework build).
 
 - **Wire format reference**: [`docs/WIRE-FORMAT.md`](docs/WIRE-FORMAT.md) — complete reference for every node type and its JSON representation

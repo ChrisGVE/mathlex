@@ -193,4 +193,31 @@ final class JSONSerializationTests: XCTestCase {
       XCTAssertNotNil(decode(json), "Batch: '\(input)' produced invalid JSON")
     }
   }
+
+  // MARK: - Import
+
+  func testFromJSONRestoresExpression() throws {
+    for input in ["2 * x + 3", "sin(x)^2", "-inf"] {
+      let expr = try MathExpression.parse(input)
+
+      XCTAssertEqual(try MathExpression.fromJSON(expr.toJSON()), expr)
+      XCTAssertEqual(try MathExpression.fromJSON(expr.toJSONPretty()), expr)
+    }
+  }
+
+  func testFromJSONKeepsAnnotations() throws {
+    let json = #"{"kind":"Variable","value":"x","annotations":{"entries":{"unit":"m/s"}}}"#
+
+    XCTAssertEqual(try MathExpression.fromJSON(json).toJSON(), json)
+  }
+
+  func testFromJSONRejectsInvalidInput() {
+    for json in ["", "not json", "{}"] {
+      XCTAssertThrowsError(try MathExpression.fromJSON(json)) { error in
+        guard case MathLexError.parseError = error else {
+          return XCTFail("Expected parseError, got \(error)")
+        }
+      }
+    }
+  }
 }
