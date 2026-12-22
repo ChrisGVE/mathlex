@@ -6,7 +6,7 @@ use mathlex::{
 
 #[test]
 fn test_version() {
-    assert_eq!(mathlex::VERSION, "0.4.1");
+    assert_eq!(mathlex::VERSION, env!("CARGO_PKG_VERSION"));
 }
 
 #[test]
