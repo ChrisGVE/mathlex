@@ -1,68 +1,9 @@
-//! Tests for ErrorBuilder, levenshtein, and suggest_function.
+//! Tests for levenshtein and suggest_function.
 
 #[cfg(test)]
 pub(super) mod tests {
+    use super::super::super::suggestions::levenshtein;
     use super::super::super::*;
-
-    #[test]
-    fn test_error_builder_basic() {
-        let error = ErrorBuilder::new(ParseErrorKind::EmptyExpression).build();
-
-        assert_eq!(error.kind, ParseErrorKind::EmptyExpression);
-        assert_eq!(error.span, None);
-        assert_eq!(error.context, None);
-    }
-
-    #[test]
-    fn test_error_builder_with_span() {
-        let span = Span::at(Position::new(1, 5, 4));
-        let error = ErrorBuilder::new(ParseErrorKind::EmptyExpression)
-            .at_span(span)
-            .build();
-
-        assert_eq!(error.span, Some(span));
-    }
-
-    #[test]
-    fn test_error_builder_with_position() {
-        let pos = Position::new(1, 5, 4);
-        let error = ErrorBuilder::new(ParseErrorKind::EmptyExpression)
-            .at_position(pos)
-            .build();
-
-        assert_eq!(error.span, Some(Span::at(pos)));
-    }
-
-    #[test]
-    fn test_error_builder_with_context() {
-        let error = ErrorBuilder::new(ParseErrorKind::EmptyExpression)
-            .with_context("in function body")
-            .build();
-
-        assert_eq!(error.context, Some("in function body".to_string()));
-    }
-
-    #[test]
-    fn test_error_builder_complete() {
-        let pos = Position::new(1, 5, 4);
-        let error = ErrorBuilder::new(ParseErrorKind::EmptyExpression)
-            .at_position(pos)
-            .with_context("in function body")
-            .build();
-
-        assert_eq!(error.kind, ParseErrorKind::EmptyExpression);
-        assert_eq!(error.span, Some(Span::at(pos)));
-        assert_eq!(error.context, Some("in function body".to_string()));
-    }
-
-    #[test]
-    fn test_error_builder_with_suggestion() {
-        let error = ErrorBuilder::new(ParseErrorKind::EmptyExpression)
-            .with_suggestion("Did you mean 'sin'?")
-            .build();
-
-        assert_eq!(error.suggestion, Some("Did you mean 'sin'?".to_string()));
-    }
 
     #[test]
     fn test_levenshtein_identical() {

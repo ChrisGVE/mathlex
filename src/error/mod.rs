@@ -27,7 +27,6 @@
 //! assert_eq!(error.to_string(), "unexpected end of input, expected number at 1:5");
 //! ```
 
-mod builder;
 mod constructors;
 mod display;
 mod output;
@@ -35,8 +34,6 @@ mod suggestions;
 mod tests;
 mod types;
 
-pub(crate) use builder::ErrorBuilder;
 pub use output::ParseOutput;
-pub(crate) use suggestions::levenshtein;
 pub use suggestions::suggest_function;
 pub use types::{ParseError, ParseErrorKind, ParseResult, Position, Span};
