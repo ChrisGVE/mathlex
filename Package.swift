@@ -46,11 +46,23 @@ let package = Package(
       exclude: ["MathLex.docc"]
     ),
 
+    // Reference decoder for consumers; built only to test it, not a product
+    .target(
+      name: "NumericSwiftExample",
+      path: "examples/numericswift-integration",
+      exclude: ["README.md"]
+    ),
+
     // Tests
     .testTarget(
       name: "MathLexTests",
       dependencies: ["MathLex"],
       path: "swift/Tests/MathLexTests"
+    ),
+    .testTarget(
+      name: "NumericSwiftExampleTests",
+      dependencies: ["MathLex", "NumericSwiftExample"],
+      path: "swift/Tests/NumericSwiftExampleTests"
     ),
   ]
 )

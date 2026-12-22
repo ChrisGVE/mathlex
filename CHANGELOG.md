@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `\operatorname` names may contain digits, as in `atan2`. (#5)
 - The plain-text syntax reference gives two-argument logarithms in the order
   the parsers use, `log(x, b)`. It had them reversed. (#4)
+- The Swift integration example decodes the JSON format introduced in 0.4.0. It
+  now compiles, knows the function names the parser emits (`arcsin`, `lg`,
+  `sgn`), and treats one-argument `log` as the natural logarithm. The package
+  builds and tests it, without shipping it in the `MathLex` product.
 
 ## [0.4.1] - 2026-05-02
 

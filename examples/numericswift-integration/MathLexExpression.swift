@@ -1,21 +1,21 @@
 /// MathLexExpression.swift
 /// Decodable Swift types that mirror the mathlex Rust `Expression` AST.
 ///
-/// Paste this file (and `Evaluator.swift`) into your NumericSwift target.
+/// Copy this file, its two `MathLexExpression+*.swift` extensions, and
+/// `Evaluator.swift` into your NumericSwift target.
 /// Decode JSON produced by `MathExpression.toJSON()`:
 ///
 ///     let ast = try JSONDecoder().decode(MathLexExpression.self, from: jsonData)
 ///
-/// The JSON uses serde's externally-tagged format — every node is a single-key
-/// object whose key is the variant name. Unit variants (`Nabla`, `EmptySet`)
-/// are bare strings. See `docs/json-ast-schema.md` for the full reference.
+/// Every node is an object with a `kind` and, except for unit variants such as
+/// `Nabla`, a `value`. See `docs/WIRE-FORMAT.md` for the full reference.
 
 import Foundation
 
 // MARK: - Operator enums
 
 /// Binary arithmetic and algebraic operators.
-public enum BinaryOp: String, Decodable {
+public enum BinaryOp: String, KindTagged {
   case add = "Add"
   case sub = "Sub"
   case mul = "Mul"
@@ -27,7 +27,7 @@ public enum BinaryOp: String, Decodable {
 }
 
 /// Unary prefix/postfix operators.
-public enum UnaryOp: String, Decodable {
+public enum UnaryOp: String, KindTagged {
   case neg = "Neg"
   case pos = "Pos"
   case factorial = "Factorial"
@@ -35,7 +35,7 @@ public enum UnaryOp: String, Decodable {
 }
 
 /// Relational comparison operators used in `Inequality` nodes.
-public enum InequalityOp: String, Decodable {
+public enum InequalityOp: String, KindTagged {
   case lt = "Lt"
   case le = "Le"
   case gt = "Gt"
@@ -44,7 +44,7 @@ public enum InequalityOp: String, Decodable {
 }
 
 /// Logical connectives used in `Logical` nodes.
-public enum LogicalOp: String, Decodable {
+public enum LogicalOp: String, KindTagged {
   case and = "And"
   case or = "Or"
   case not = "Not"
@@ -53,7 +53,7 @@ public enum LogicalOp: String, Decodable {
 }
 
 /// Mathematical relation operators (similarity, equivalence, etc.).
-public enum RelationOp: String, Decodable {
+public enum RelationOp: String, KindTagged {
   case similar = "Similar"
   case equivalent = "Equivalent"
   case congruent = "Congruent"
@@ -61,7 +61,7 @@ public enum RelationOp: String, Decodable {
 }
 
 /// Named mathematical constants.
-public enum MathConstant: String, Decodable {
+public enum MathConstant: String, KindTagged {
   case pi = "Pi"
   case e = "E"
   case i = "I"
@@ -73,14 +73,14 @@ public enum MathConstant: String, Decodable {
 }
 
 /// Direction of approach for limit nodes.
-public enum Direction: String, Decodable {
+public enum Direction: String, KindTagged {
   case left = "Left"
   case right = "Right"
   case both = "Both"
 }
 
 /// Binary set operations.
-public enum SetOp: String, Decodable {
+public enum SetOp: String, KindTagged {
   case union = "Union"
   case intersection = "Intersection"
   case difference = "Difference"
@@ -89,7 +89,7 @@ public enum SetOp: String, Decodable {
 }
 
 /// Set membership and subset relations.
-public enum SetRelation: String, Decodable {
+public enum SetRelation: String, KindTagged {
   case `in` = "In"
   case notIn = "NotIn"
   case subset = "Subset"
@@ -99,7 +99,7 @@ public enum SetRelation: String, Decodable {
 }
 
 /// Standard number sets (ℕ, ℤ, ℚ, ℝ, ℂ, ℍ).
-public enum NumberSet: String, Decodable {
+public enum NumberSet: String, KindTagged {
   case natural = "Natural"
   case integer = "Integer"
   case rational = "Rational"
@@ -109,7 +109,7 @@ public enum NumberSet: String, Decodable {
 }
 
 /// Visual notation styles for named vectors.
-public enum VectorNotation: String, Decodable {
+public enum VectorNotation: String, KindTagged {
   case bold = "Bold"
   case arrow = "Arrow"
   case hat = "Hat"
@@ -118,7 +118,7 @@ public enum VectorNotation: String, Decodable {
 }
 
 /// Index position in tensor notation (contravariant vs. covariant).
-public enum IndexType: String, Decodable {
+public enum IndexType: String, KindTagged {
   case upper = "Upper"
   case lower = "Lower"
 }
@@ -172,17 +172,17 @@ public indirect enum MathLexExpression: Decodable {
   case function(name: String, args: [MathLexExpression])
 
   // Calculus
-  case derivative(expr: MathLexExpression, var: String, order: UInt32)
-  case partialDerivative(expr: MathLexExpression, var: String, order: UInt32)
-  case integral(integrand: MathLexExpression, var: String, bounds: IntegralBounds?)
+  case derivative(expr: MathLexExpression, `var`: String, order: UInt32)
+  case partialDerivative(expr: MathLexExpression, `var`: String, order: UInt32)
+  case integral(integrand: MathLexExpression, `var`: String, bounds: IntegralBounds?)
   case multipleIntegral(
     dimension: UInt8, integrand: MathLexExpression,
     bounds: MultipleBounds?, vars: [String])
   case closedIntegral(
     dimension: UInt8, integrand: MathLexExpression,
-    surface: String?, var: String)
+    surface: String?, `var`: String)
   case limit(
-    expr: MathLexExpression, var: String,
+    expr: MathLexExpression, `var`: String,
     to: MathLexExpression, direction: Direction)
   case sum(
     index: String, lower: MathLexExpression,
@@ -240,7 +240,7 @@ public indirect enum MathLexExpression: Decodable {
   // Functions and forms
   case functionSignature(name: String, domain: MathLexExpression, codomain: MathLexExpression)
   case composition(outer: MathLexExpression, inner: MathLexExpression)
-  case differential(var: String)
+  case differential(`var`: String)
   case wedgeProduct(left: MathLexExpression, right: MathLexExpression)
   case relation(op: RelationOp, left: MathLexExpression, right: MathLexExpression)
 }
