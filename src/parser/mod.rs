@@ -28,3 +28,29 @@ pub use tokenizer::tokenize;
 /// This type alias is used throughout the parser to track where tokens
 /// originated in the source text for error reporting.
 pub type Spanned<T> = (T, crate::error::Span);
+
+/// Validates that all rows of a matrix have the same number of columns.
+///
+/// Shared by the LaTeX matrix environments and the plain-text bracket literals.
+fn validate_matrix_rows(
+    rows: &[Vec<crate::ast::Expression>],
+    span: crate::error::Span,
+) -> crate::error::ParseResult<()> {
+    let Some(first) = rows.first() else {
+        return Ok(());
+    };
+    for (i, row) in rows.iter().enumerate() {
+        if row.len() != first.len() {
+            return Err(crate::error::ParseError::custom(
+                format!(
+                    "inconsistent matrix row lengths: row 0 has {} columns, row {} has {} columns",
+                    first.len(),
+                    i,
+                    row.len()
+                ),
+                Some(span),
+            ));
+        }
+    }
+    Ok(())
+}

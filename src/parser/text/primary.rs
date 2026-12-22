@@ -1,6 +1,7 @@
-//! Primary expression parsing: atoms, identifiers, functions, vectors, subscripts.
+//! Primary expression parsing: atoms, identifiers, functions, vectors, bracket literals, subscripts.
 
 use super::*;
+use crate::parser::validate_matrix_rows;
 
 /// Normalizes function name aliases to their canonical mathlex names.
 ///
@@ -41,10 +42,11 @@ impl TextParser {
             | Token::Curl
             | Token::Laplacian => self.parse_vector_token(),
             Token::LParen => self.parse_paren_group(),
+            Token::LBracket => self.parse_bracket_literal(),
             _ => {
                 let token = self.next().expect("peek confirmed token exists");
                 Err(ParseError::unexpected_token(
-                    vec!["number", "variable", "("],
+                    vec!["number", "variable", "(", "["],
                     format!("{}", token.value),
                     Some(token.span),
                 ))
@@ -186,6 +188,57 @@ impl TextParser {
         let expr = self.parse_expression()?;
         self.consume(Token::RParen)?;
         Ok(expr)
+    }
+
+    /// Parses a bracket literal: `[a, b]` is a vector, `[[a, b], [c, d]]` a matrix.
+    ///
+    /// Elements are full expressions. A literal whose elements are all bracket
+    /// literals is a matrix with one row per element, so `[[1, 2]]` is a matrix
+    /// with a single row and `[[1], [2]]` one with a single column. Empty
+    /// literals, rows of different lengths, rows mixed with plain elements, and
+    /// more than two levels of brackets are errors.
+    fn parse_bracket_literal(&mut self) -> ParseResult<Expression> {
+        let start = self.consume(Token::LBracket)?;
+        let mut elements = vec![self.parse_expression()?];
+        while self.check(&Token::Comma) {
+            self.next();
+            elements.push(self.parse_expression()?);
+        }
+        let end = self.consume(Token::RBracket)?;
+        let span = Span::new(start.start, end.end);
+
+        if elements
+            .iter()
+            .any(|e| matches!(e.kind, ExprKind::Matrix(_)))
+        {
+            return Err(ParseError::custom(
+                "bracket literals nest at most two levels deep",
+                Some(span),
+            ));
+        }
+        let element_count = elements.len();
+        let row_count = elements
+            .iter()
+            .filter(|e| matches!(e.kind, ExprKind::Vector(_)))
+            .count();
+        if row_count == 0 {
+            return Ok(ExprKind::Vector(elements).into());
+        }
+        if row_count != element_count {
+            return Err(ParseError::custom(
+                "every row of a matrix literal must be a bracketed list",
+                Some(span),
+            ));
+        }
+        let rows: Vec<Vec<Expression>> = elements
+            .into_iter()
+            .filter_map(|e| match e.kind {
+                ExprKind::Vector(row) => Some(row),
+                _ => None,
+            })
+            .collect();
+        validate_matrix_rows(&rows, span)?;
+        Ok(ExprKind::Matrix(rows).into())
     }
 
     pub(super) fn parse_function_args(&mut self, name: String) -> ParseResult<Expression> {

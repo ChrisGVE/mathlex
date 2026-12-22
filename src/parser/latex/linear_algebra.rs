@@ -210,29 +210,6 @@ impl LatexParser {
         Ok(rows)
     }
 
-    /// Validates that all rows of a matrix have the same number of columns.
-    pub(super) fn validate_matrix_rows(
-        rows: &[Vec<Expression>],
-        span: crate::error::Span,
-    ) -> ParseResult<()> {
-        if rows.is_empty() {
-            return Ok(());
-        }
-        let first_col_count = rows[0].len();
-        for (i, row) in rows.iter().enumerate() {
-            if row.len() != first_col_count {
-                return Err(ParseError::custom(
-                    format!(
-                        "inconsistent matrix row lengths: row 0 has {} columns, row {} has {} columns",
-                        first_col_count, i, row.len()
-                    ),
-                    Some(span),
-                ));
-            }
-        }
-        Ok(())
-    }
-
     /// Parses a matrix environment (\begin{matrix}...\end{matrix} and variants).
     pub(super) fn parse_matrix_environment(&mut self, env_name: &str) -> ParseResult<Expression> {
         match env_name {
@@ -247,7 +224,7 @@ impl LatexParser {
 
         let rows = self.parse_matrix_rows(env_name)?;
         let span = self.current_span();
-        Self::validate_matrix_rows(&rows, span)?;
+        crate::parser::validate_matrix_rows(&rows, span)?;
 
         // Single-column matrix → column vector
         if !rows.is_empty() && rows[0].len() == 1 {

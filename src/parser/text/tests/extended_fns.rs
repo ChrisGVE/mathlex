@@ -354,8 +354,9 @@ mod extended_error_cases {
 
     #[test]
     fn test_error_mismatched_brackets() {
-        let result = parse("[1]");
-        assert!(result.is_err());
+        for input in ["[1", "1]", "[1)", "(1]"] {
+            assert!(parse(input).is_err(), "'{input}' should not parse");
+        }
     }
 
     #[test]
