@@ -11,11 +11,11 @@ import XCTest
 /// - Key structural fields are present in the JSON object graph
 /// - Pretty-printed output contains newlines
 ///
-/// JSON shape mirrors the Rust serde representation, e.g.:
-/// - `{"Integer":42}`
-/// - `{"Variable":"x"}`
-/// - `{"Constant":"Pi"}`
-/// - `{"Binary":{"op":"Add","left":...,"right":...}}`
+/// JSON shape mirrors the Rust serde representation (see `docs/WIRE-FORMAT.md`), e.g.:
+/// - `{"kind":"Integer","value":42}`
+/// - `{"kind":"Variable","value":"x"}`
+/// - `{"kind":"Constant","value":{"kind":"Pi"}}`
+/// - `{"kind":"Binary","value":{"op":{"kind":"Add"},"left":...,"right":...}}`
 final class JSONSerializationTests: XCTestCase {
 
   // MARK: - Helpers
@@ -34,36 +34,41 @@ final class JSONSerializationTests: XCTestCase {
     }
   }
 
+  /// Decode a node and return its payload, failing unless it has the given kind.
+  private func payload(
+    of kind: String, in json: String, file: StaticString = #file, line: UInt = #line
+  ) -> Any? {
+    let node = decode(json, file: file, line: line) as? [String: Any]
+    XCTAssertEqual(node?["kind"] as? String, kind, "in \(json)", file: file, line: line)
+    return node?["value"]
+  }
+
+  /// Return the `kind` of a nested node or operator.
+  private func kind(_ value: Any?) -> String? {
+    (value as? [String: Any])?["kind"] as? String
+  }
+
   // MARK: - Basic Types
 
   func testIntegerJSON() throws {
     let expr = try MathExpression.parse("42")
     let json = try expr.toJSON()
 
-    XCTAssertFalse(json.isEmpty, "JSON must not be empty")
-    let obj = decode(json) as? [String: Any]
-    XCTAssertNotNil(obj, "JSON top level must be a dictionary")
-    XCTAssertNotNil(obj?["Integer"], "Integer node must have 'Integer' key")
-    XCTAssertEqual(obj?["Integer"] as? Int, 42)
+    XCTAssertEqual(payload(of: "Integer", in: json) as? Int, 42)
   }
 
   func testFloatJSON() throws {
     let expr = try MathExpression.parse("3.14")
     let json = try expr.toJSON()
 
-    XCTAssertFalse(json.isEmpty)
-    XCTAssertNotNil(decode(json), "Float must produce valid JSON")
-    XCTAssertTrue(json.contains("Float"), "JSON must contain 'Float' key")
+    XCTAssertEqual(payload(of: "Float", in: json) as? Double, 3.14)
   }
 
   func testVariableJSON() throws {
     let expr = try MathExpression.parse("x")
     let json = try expr.toJSON()
 
-    XCTAssertFalse(json.isEmpty)
-    let obj = decode(json) as? [String: Any]
-    XCTAssertNotNil(obj, "JSON top level must be a dictionary")
-    XCTAssertEqual(obj?["Variable"] as? String, "x", "Variable name must be 'x'")
+    XCTAssertEqual(payload(of: "Variable", in: json) as? String, "x")
   }
 
   // MARK: - Operations
@@ -72,19 +77,19 @@ final class JSONSerializationTests: XCTestCase {
     let expr = try MathExpression.parse("2 + 3")
     let json = try expr.toJSON()
 
-    let obj = decode(json) as? [String: Any]
-    XCTAssertNotNil(obj, "JSON top level must be a dictionary")
-    XCTAssertTrue(json.contains("Binary"), "Binary operation must use 'Binary' key")
-    XCTAssertTrue(json.contains("Add"), "Addition must encode op as 'Add'")
+    let binary = payload(of: "Binary", in: json) as? [String: Any]
+    XCTAssertEqual(kind(binary?["op"]), "Add")
+    XCTAssertEqual(kind(binary?["left"]), "Integer")
+    XCTAssertEqual(kind(binary?["right"]), "Integer")
   }
 
   func testFunctionCallJSON() throws {
     let expr = try MathExpression.parse("sin(x)")
     let json = try expr.toJSON()
 
-    XCTAssertNotNil(decode(json), "Function call must produce valid JSON")
-    XCTAssertTrue(json.contains("Function"), "Function call must use 'Function' key")
-    XCTAssertTrue(json.contains("sin"), "Function name 'sin' must appear in JSON")
+    let function = payload(of: "Function", in: json) as? [String: Any]
+    XCTAssertEqual(function?["name"] as? String, "sin")
+    XCTAssertEqual((function?["args"] as? [Any])?.map(kind), ["Variable"])
   }
 
   // MARK: - Complex Expressions
@@ -93,19 +98,19 @@ final class JSONSerializationTests: XCTestCase {
     let expr = try MathExpression.parse("sin(x)^2 + cos(x)^2")
     let json = try expr.toJSON()
 
-    XCTAssertNotNil(decode(json), "Pythagorean identity must produce valid JSON")
-    XCTAssertTrue(json.contains("sin"), "JSON must reference 'sin'")
-    XCTAssertTrue(json.contains("cos"), "JSON must reference 'cos'")
-    XCTAssertTrue(json.contains("Binary"), "JSON must contain Binary node")
+    let sum = payload(of: "Binary", in: json) as? [String: Any]
+    XCTAssertEqual(kind(sum?["op"]), "Add")
+    XCTAssertTrue(json.contains("\"sin\""), "JSON must reference 'sin'")
+    XCTAssertTrue(json.contains("\"cos\""), "JSON must reference 'cos'")
   }
 
   func testLatexFractionJSON() throws {
     let expr = try MathExpression.parseLatex(#"\frac{1}{2}"#)
     let json = try expr.toJSON()
 
-    XCTAssertNotNil(decode(json), "LaTeX fraction must produce valid JSON")
     // \frac{1}{2} is a division binary operation
-    XCTAssertTrue(json.contains("Binary"), "Fraction must be encoded as Binary")
+    let fraction = payload(of: "Binary", in: json) as? [String: Any]
+    XCTAssertEqual(kind(fraction?["op"]), "Div")
   }
 
   // MARK: - Pretty Print
@@ -151,21 +156,14 @@ final class JSONSerializationTests: XCTestCase {
     let expr = try MathExpression.parse("pi")
     let json = try expr.toJSON()
 
-    let obj = decode(json) as? [String: Any]
-    XCTAssertNotNil(obj, "Constant 'pi' must produce a JSON object")
-    XCTAssertTrue(
-      json.contains("Constant"),
-      "pi must be encoded under 'Constant' key"
-    )
-    XCTAssertTrue(json.contains("Pi"), "pi must be encoded as 'Pi'")
+    XCTAssertEqual(kind(payload(of: "Constant", in: json)), "Pi")
   }
 
   func testConstantEJSON() throws {
     let expr = try MathExpression.parse("e")
     let json = try expr.toJSON()
 
-    XCTAssertNotNil(decode(json), "Constant 'e' must produce valid JSON")
-    XCTAssertTrue(json.contains("Constant"), "e must be encoded under 'Constant' key")
+    XCTAssertEqual(kind(payload(of: "Constant", in: json)), "E")
   }
 
   func testConstantNaNJSON() throws {
@@ -173,9 +171,7 @@ final class JSONSerializationTests: XCTestCase {
     let json = try expr.toJSON()
 
     // NaN must be encoded as a JSON-safe string value, not a bare NaN literal
-    XCTAssertNotNil(decode(json), "Constant 'nan' must produce valid JSON")
-    XCTAssertTrue(json.contains("Constant"), "nan must be encoded under 'Constant' key")
-    XCTAssertTrue(json.contains("NaN"), "nan must be encoded as 'NaN'")
+    XCTAssertEqual(kind(payload(of: "Constant", in: json)), "NaN")
   }
 
   // MARK: - Round-trip Batch
