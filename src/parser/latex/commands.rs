@@ -2,6 +2,8 @@
 #![allow(clippy::result_large_err)]
 
 use super::*;
+use crate::error::suggest_command;
+use crate::parser::function_names::{COMMAND_FUNCTIONS, GREEK_VARIABLES};
 
 impl LatexParser {
     /// Parses a number (integer or float).
@@ -126,26 +128,15 @@ impl LatexParser {
 
             "delta" | "varepsilon" | "epsilon" => self.parse_tensor_symbol_command(cmd),
 
-            // Greek letters → variables (\pi is a constant)
-            "alpha" | "beta" | "gamma" | "zeta" | "eta" | "theta" | "iota" | "kappa" | "lambda"
-            | "mu" | "nu" | "xi" | "omicron" | "pi" | "rho" | "sigma" | "tau" | "upsilon"
-            | "phi" | "chi" | "psi" | "omega" | "Gamma" | "Delta" | "Theta" | "Lambda" | "Xi"
-            | "Pi" | "Sigma" | "Upsilon" | "Phi" | "Psi" | "Omega" => {
-                if cmd == "pi" {
-                    Ok(Expression::constant(MathConstant::Pi).into())
-                } else {
-                    Ok(Expression::variable(cmd.to_string()).into())
-                }
+            "pi" => Ok(Expression::constant(MathConstant::Pi).into()),
+
+            name if GREEK_VARIABLES.contains(&name) => {
+                Ok(Expression::variable(name.to_string()).into())
             }
 
             "partial" => Ok(Expression::variable("partial".to_string()).into()),
 
-            // Named functions, including every command `to_latex` writes for one
-            "sin" | "cos" | "tan" | "sec" | "csc" | "cot" | "arcsin" | "arccos" | "arctan"
-            | "arcsec" | "arccsc" | "arccot" | "sinh" | "cosh" | "tanh" | "sech" | "csch"
-            | "coth" | "exp" | "lg" | "det" | "dim" | "ker" | "hom" | "arg" | "min" | "max"
-            | "sup" | "inf" | "limsup" | "liminf" | "gcd" | "lcm" | "abs" | "floor" | "ceil"
-            | "sgn" | "trunc" | "rad" | "deg" => {
+            name if COMMAND_FUNCTIONS.contains(&name) => {
                 let args = self.parse_function_args()?;
                 Ok(ExprKind::Function {
                     name: cmd.to_string(),
@@ -168,7 +159,11 @@ impl LatexParser {
             "sum" => self.parse_sum(),
             "prod" => self.parse_product(),
 
-            _ => Err(ParseError::invalid_latex_command(cmd, Some(span))),
+            _ => {
+                let mut error = ParseError::invalid_latex_command(cmd, Some(span));
+                error.suggestion = suggest_command(cmd);
+                Err(error)
+            }
         }
     }
 

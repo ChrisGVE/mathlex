@@ -10,6 +10,7 @@
 //! - [`text`]: Plain text expression parser
 //! - [`latex`]: LaTeX expression parser
 
+pub(crate) mod function_names;
 pub mod latex;
 pub mod latex_tokenizer;
 pub mod text;

@@ -35,5 +35,6 @@ mod tests;
 mod types;
 
 pub use output::ParseOutput;
+pub(crate) use suggestions::suggest_command;
 pub use suggestions::suggest_function;
 pub use types::{ParseError, ParseErrorKind, ParseResult, Position, Span};

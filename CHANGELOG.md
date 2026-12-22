@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `nan` are read in any case. Plain text turned `Infinity` and `NAN` into
   variables without an error. LaTeX accepts the same words in `\text{}` and
   `\mathrm{}`. (#10)
+- An unknown LaTeX command that resembles a known one gets a suggestion:
+  `\sinn{x}` adds `Did you mean '\sin'?`. `suggest_function` knows every name
+  the parsers dispatch on, including `trunc`, `clamp`, and `root`. (#9)
 
 ## [0.4.1] - 2026-05-02
 

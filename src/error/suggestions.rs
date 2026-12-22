@@ -1,92 +1,6 @@
 //! Function name suggestion helpers using Levenshtein distance.
 
-/// Known mathematical functions that the parser recognizes.
-///
-/// Used for generating suggestions when an unknown function is encountered.
-const KNOWN_FUNCTIONS: &[&str] = &[
-    // Trigonometric
-    "sin",
-    "cos",
-    "tan",
-    "csc",
-    "sec",
-    "cot",
-    "arcsin",
-    "arccos",
-    "arctan",
-    "sinh",
-    "cosh",
-    "tanh",
-    // Exponential / logarithmic
-    "log",
-    "ln",
-    "exp",
-    "sqrt",
-    "abs",
-    "floor",
-    "ceil",
-    "round",
-    "sign",
-    "min",
-    "max",
-    // Number theory
-    "gcd",
-    "lcm",
-    // Aliases
-    "atan2",
-    "cbrt",
-    "pow",
-    "sgn",
-    "lg",
-    "asin",
-    "acos",
-    "atan",
-    "log2",
-    // Calculus (special forms handled by parser)
-    "diff",
-    "partial",
-    "integrate",
-    "integral",
-    "sum",
-    "summation",
-    "product",
-    "prod",
-    "limit",
-    "lim",
-    // Vector calculus
-    "grad",
-    "nabla",
-    "div",
-    "curl",
-    "laplacian",
-    "dot",
-    "cross",
-    // Linear algebra
-    "det",
-    "tr",
-    "rank",
-    // Special functions
-    "gamma",
-    "beta",
-    "erf",
-    "erfc",
-    "zeta",
-    "bessel_j",
-    "bessel_y",
-    "bessel_i",
-    "bessel_k",
-    "besselj",
-    "bessely",
-    "besseli",
-    "besselk",
-    // Transforms
-    "laplace",
-    "fourier",
-    "ilaplace",
-    "ifourier",
-    "laplace_transform",
-    "fourier_transform",
-];
+use crate::parser::function_names;
 
 /// Computes the Levenshtein distance between two strings.
 ///
@@ -160,9 +74,28 @@ pub(crate) fn levenshtein(a: &str, b: &str) -> usize {
 /// assert_eq!(suggest_function("xyz"), None);
 /// ```
 pub fn suggest_function(unknown: &str) -> Option<String> {
-    KNOWN_FUNCTIONS
-        .iter()
-        .filter(|&&f| levenshtein(unknown, f) <= 2)
-        .min_by_key(|&&f| levenshtein(unknown, f))
-        .map(|&f| format!("Did you mean '{}'?", f))
+    closest(unknown, function_names::functions(), 2).map(|name| format!("Did you mean '{}'?", name))
+}
+
+/// Suggests a LaTeX command similar to the unknown one (without backslash).
+///
+/// A command of up to three letters must be within one edit, because almost
+/// any two such names are within two.
+pub(crate) fn suggest_command(unknown: &str) -> Option<String> {
+    let max_distance = if unknown.chars().count() <= 3 { 1 } else { 2 };
+    closest(unknown, function_names::latex_commands(), max_distance)
+        .map(|name| format!("Did you mean '\\{}'?", name))
+}
+
+/// Returns the first of the names closest to `unknown`, if any is near enough.
+fn closest(
+    unknown: &str,
+    names: impl Iterator<Item = &'static str>,
+    max_distance: usize,
+) -> Option<&'static str> {
+    names
+        .map(|name| (levenshtein(unknown, name), name))
+        .filter(|(distance, _)| *distance <= max_distance)
+        .min_by_key(|(distance, _)| *distance)
+        .map(|(_, name)| name)
 }

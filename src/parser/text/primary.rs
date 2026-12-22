@@ -1,6 +1,7 @@
 //! Primary expression parsing: atoms, identifiers, functions, vectors, subscripts.
 
 use super::*;
+use crate::parser::function_names::TEXT_ALIASES;
 use crate::parser::non_finite_constant;
 
 /// Normalizes function name aliases to their canonical mathlex names.
@@ -8,14 +9,10 @@ use crate::parser::non_finite_constant;
 /// Maps common alternative spellings used by thales and other consumers to the
 /// canonical names recognized throughout the mathlex AST.
 fn normalize_function_name(name: &str) -> &str {
-    match name {
-        "asin" => "arcsin",
-        "acos" => "arccos",
-        "atan" => "arctan",
-        "sign" => "sgn",
-        "log2" => "lg",
-        _ => name,
-    }
+    TEXT_ALIASES
+        .iter()
+        .find(|(alias, _)| *alias == name)
+        .map_or(name, |(_, canonical)| canonical)
 }
 
 impl TextParser {
