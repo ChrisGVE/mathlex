@@ -96,6 +96,9 @@ Payload: `f64`. Serialized with full double precision.
 { "kind": "Float", "value": 3.14 }
 ```
 
+NaN and the infinities are written as `null`, which is rejected when reading.
+Use a `Constant` for them.
+
 #### Rational
 
 Payload: object with `numerator` and `denominator` (both `Expression`).

@@ -57,8 +57,8 @@ fn float_zero() {
 
 /// JSON does not support non-finite floats; serde_json serializes them as `null`,
 /// which means INFINITY, NEG_INFINITY, and NAN cannot round-trip through JSON.
-/// Consumers that need to serialize non-finite floats should use a format that
-/// supports them (e.g. MessagePack, bincode) or encode them as
+/// Other serde formats give the same result, because `Expression` always goes
+/// through a JSON value. Consumers that need non-finite numbers encode them as
 /// `Constant(MathConstant::Infinity)` / `Constant(MathConstant::NegInfinity)` instead.
 #[test]
 fn float_infinity_serializes_to_null() {

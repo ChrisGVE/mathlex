@@ -49,9 +49,12 @@
 //!   is human-readable but may omit parentheses where they can be inferred from precedence rules.
 //! - **`ToLatex` trait**: Produces standard LaTeX notation that can be re-parsed by the LaTeX
 //!   parser. This is the recommended format for round-trip serialization.
-//! - **Special float values**: When using JSON serialization (via serde), NaN and Infinity
-//!   values serialize to `null` per JSON specification. For lossless serialization of special
-//!   floats, use binary formats like bincode.
+//! - **Special float values**: A `Float` holding NaN or an infinity serializes to `null`, which
+//!   cannot be read back. This applies to every serde format, because `Expression` always goes
+//!   through a JSON value. Use `Constant(NaN)`, `Constant(Infinity)`, or
+//!   `Constant(NegInfinity)` instead, as the parsers do for `inf` and `nan`.
+//! - **Binary formats**: Formats that do not describe their own structure, such as bincode,
+//!   can write an `Expression` but cannot read it back.
 //!
 //! ## Examples
 //!

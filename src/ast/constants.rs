@@ -18,9 +18,10 @@ use std::fmt;
 ///
 /// ## Parser Behavior
 ///
-/// Parsers (`parse` and `parse_latex`) never produce NaN values. Only finite numbers and
-/// infinities appear in parsed ASTs. NaN values can only arise through manual AST
-/// construction via `MathFloat::new(f64::NAN)` or `MathFloat::from(f64::NAN)`.
+/// Parsers (`parse` and `parse_latex`) read the words for NaN and infinity as
+/// `Constant(NaN)` and `Constant(Infinity)`, not as a `MathFloat`. A NaN `MathFloat` arises
+/// through manual AST construction via `MathFloat::new(f64::NAN)` or
+/// `MathFloat::from(f64::NAN)`.
 ///
 /// ## Use Cases
 ///

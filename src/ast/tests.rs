@@ -1735,8 +1735,7 @@ mod serde_tests {
         let json = serde_json::to_string(&nan).unwrap();
         assert_eq!(json, "null");
 
-        // For actual round-trip preservation of NaN, use binary formats like bincode
-        // JSON explicitly doesn't support NaN per spec
+        // An expression that must keep NaN uses Constant(NaN) instead
     }
 
     #[test]
@@ -1751,6 +1750,6 @@ mod serde_tests {
         let json = serde_json::to_string(&neg_inf).unwrap();
         assert_eq!(json, "null");
 
-        // For actual round-trip preservation of special floats, use binary formats
+        // An expression that must keep an infinity uses Constant(Infinity) instead
     }
 }

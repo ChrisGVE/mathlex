@@ -41,9 +41,10 @@ other (differs from IEEE 754, required for use in hash collections).
 
 **Examples:** `3.14`, `-2.5`, `1.0e-10`
 
-**Serialization note:** When using JSON (via serde), NaN and Infinity values
-serialize to `null`. Use binary formats such as bincode for lossless
-serialization of special floats.
+**Serialization note:** A `Float` holding NaN or an infinity serializes to
+`null` in every serde format, and cannot be read back. Use `Constant(NaN)`,
+`Constant(Infinity)`, or `Constant(NegInfinity)` instead, as the parsers do for
+`inf` and `nan`.
 
 ---
 
