@@ -308,21 +308,28 @@ impl LatexParser {
         self.peek().map(|(tok, _)| tok == expected).unwrap_or(false)
     }
 
+    /// Builds the error for a token that does not fit the grammar.
+    ///
+    /// The tokenizer ends every stream with an `Eof` token, which is reported
+    /// as the end of the input rather than as a token.
+    fn unexpected<S: Into<String>>(expected: Vec<S>, found: &LatexToken, span: Span) -> ParseError {
+        match found {
+            LatexToken::Eof => ParseError::unexpected_eof(expected, Some(span)),
+            token => ParseError::unexpected_token(expected, token.to_string(), Some(span)),
+        }
+    }
+
     /// Consumes a token if it matches the expected token.
     fn consume(&mut self, expected: LatexToken) -> ParseResult<Span> {
         if let Some((token, span)) = self.next() {
             if token == expected {
                 Ok(span)
             } else {
-                Err(ParseError::unexpected_token(
-                    vec![format!("{:?}", expected)],
-                    format!("{:?}", token),
-                    Some(span),
-                ))
+                Err(Self::unexpected(vec![expected.to_string()], &token, span))
             }
         } else {
             Err(ParseError::unexpected_eof(
-                vec![format!("{:?}", expected)],
+                vec![expected.to_string()],
                 Some(self.current_span()),
             ))
         }
@@ -361,11 +368,7 @@ impl LatexParser {
         // Ensure we consumed all non-EOF tokens
         if let Some((token, span)) = self.peek() {
             if !matches!(token, LatexToken::Eof) {
-                return Err(ParseError::unexpected_token(
-                    vec!["end of input"],
-                    format!("{:?}", token),
-                    Some(*span),
-                ));
+                return Err(Self::unexpected(vec!["end of input"], token, *span));
             }
         }
 
@@ -386,11 +389,9 @@ impl LatexParser {
                         if !matches!(token, LatexToken::Eof) {
                             // Record the unconsumed token as an error but keep going
                             let span = self.current_span();
-                            self.collected_errors.push(ParseError::unexpected_token(
-                                vec!["end of input or operator"],
-                                format!("{:?}", token),
-                                Some(span),
-                            ));
+                            let error =
+                                Self::unexpected(vec!["end of input or operator"], token, span);
+                            self.collected_errors.push(error);
                             self.synchronize();
                         }
                     }

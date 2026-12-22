@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now compiles, knows the function names the parser emits (`arcsin`, `lg`,
   `sgn`), and treats one-argument `log` as the natural logarithm. The package
   builds and tests it, without shipping it in the `MathLex` product.
+- LaTeX parse errors show tokens as they are written in LaTeX instead of
+  internal names, and report a missing token at the end as
+  `ParseErrorKind::UnexpectedEof`: `\frac{1}{2` gives `unexpected end of input,
+  expected }`. It gave `unexpected token 'Eof', expected RBrace`. (#11)
 
 ## [0.4.1] - 2026-05-02
 

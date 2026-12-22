@@ -192,11 +192,7 @@ impl LatexParser {
                     // Handled at the top of the next iteration
                 }
                 Some((token, span)) => {
-                    return Err(ParseError::unexpected_token(
-                        vec!["&", "\\\\", "\\end"],
-                        format!("{:?}", token),
-                        Some(*span),
-                    ));
+                    return Err(Self::unexpected(vec!["&", "\\\\", "\\end"], token, *span));
                 }
                 None => {
                     return Err(ParseError::unexpected_eof(

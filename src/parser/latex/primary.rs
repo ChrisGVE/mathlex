@@ -153,11 +153,7 @@ impl LatexParser {
                 self.next();
                 self.parse_exists()
             }
-            _ => Err(ParseError::unexpected_token(
-                vec!["expression"],
-                format!("{:?}", token),
-                Some(span),
-            )),
+            _ => Err(Self::unexpected(vec!["expression"], token, span)),
         }
     }
 

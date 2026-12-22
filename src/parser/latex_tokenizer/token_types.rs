@@ -1,5 +1,7 @@
 //! LatexToken enum definition.
 
+use std::fmt;
+
 /// A LaTeX token representing a lexical element in LaTeX math mode.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LatexToken {
@@ -201,4 +203,104 @@ pub enum LatexToken {
 
     /// End of file marker
     Eof,
+}
+
+impl fmt::Display for LatexToken {
+    /// Writes the token as LaTeX source, for use in error messages.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let source = match self {
+            LatexToken::Command(name) => return write_command(f, name),
+            LatexToken::Number(digits) => digits,
+            LatexToken::Letter(ch) => return write!(f, "{ch}"),
+            LatexToken::ExplicitConstant(ch) => return write!(f, "\\mathrm{{{ch}}}"),
+            LatexToken::BeginEnv(name) => return write!(f, "\\begin{{{name}}}"),
+            LatexToken::EndEnv(name) => return write!(f, "\\end{{{name}}}"),
+            LatexToken::NaNConstant => r"\text{NaN}",
+            LatexToken::Plus => "+",
+            LatexToken::Minus => "-",
+            LatexToken::Star => "*",
+            LatexToken::Slash => "/",
+            LatexToken::Caret => "^",
+            LatexToken::Underscore => "_",
+            LatexToken::Equals => "=",
+            LatexToken::Less => "<",
+            LatexToken::Greater => ">",
+            LatexToken::LBrace => "{",
+            LatexToken::RBrace => "}",
+            LatexToken::LParen => "(",
+            LatexToken::RParen => ")",
+            LatexToken::LBracket => "[",
+            LatexToken::RBracket => "]",
+            LatexToken::Pipe => "|",
+            LatexToken::Ampersand => "&",
+            LatexToken::DoubleBackslash => r"\\",
+            LatexToken::Comma => ",",
+            LatexToken::Colon => ":",
+            LatexToken::To => r"\to",
+            LatexToken::Infty => r"\infty",
+            LatexToken::DoubleIntegral => r"\iint",
+            LatexToken::TripleIntegral => r"\iiint",
+            LatexToken::QuadIntegral => r"\iiiint",
+            LatexToken::ClosedIntegral => r"\oint",
+            LatexToken::ClosedSurface => r"\oiint",
+            LatexToken::ClosedVolume => r"\oiiint",
+            LatexToken::ForAll => r"\forall",
+            LatexToken::Exists => r"\exists",
+            LatexToken::Land => r"\land",
+            LatexToken::Lor => r"\lor",
+            LatexToken::Lnot => r"\lnot",
+            LatexToken::Implies => r"\implies",
+            LatexToken::Iff => r"\iff",
+            LatexToken::In => r"\in",
+            LatexToken::NotIn => r"\notin",
+            LatexToken::Naturals => r"\mathbb{N}",
+            LatexToken::Integers => r"\mathbb{Z}",
+            LatexToken::Rationals => r"\mathbb{Q}",
+            LatexToken::Reals => r"\mathbb{R}",
+            LatexToken::Complexes => r"\mathbb{C}",
+            LatexToken::Quaternions => r"\mathbb{H}",
+            LatexToken::Cup => r"\cup",
+            LatexToken::Cap => r"\cap",
+            LatexToken::Setminus => r"\setminus",
+            LatexToken::Triangle => r"\triangle",
+            LatexToken::Subset => r"\subset",
+            LatexToken::SubsetEq => r"\subseteq",
+            LatexToken::Superset => r"\supset",
+            LatexToken::SupersetEq => r"\supseteq",
+            LatexToken::EmptySet => r"\emptyset",
+            LatexToken::SetMid => r"\mid",
+            LatexToken::PowerSet => r"\mathcal{P}",
+            LatexToken::Mathbf => r"\mathbf",
+            LatexToken::Boldsymbol => r"\boldsymbol",
+            LatexToken::Vec => r"\vec",
+            LatexToken::Overrightarrow => r"\overrightarrow",
+            LatexToken::Hat => r"\hat",
+            LatexToken::Underline => r"\underline",
+            LatexToken::Cdot => r"\cdot",
+            LatexToken::Bullet => r"\bullet",
+            LatexToken::Otimes => r"\otimes",
+            LatexToken::Wedge => r"\wedge",
+            LatexToken::Cross => r"\times",
+            LatexToken::Nabla => r"\nabla",
+            LatexToken::Sim => r"\sim",
+            LatexToken::Equiv => r"\equiv",
+            LatexToken::Cong => r"\cong",
+            LatexToken::Approx => r"\approx",
+            LatexToken::Circ => r"\circ",
+            LatexToken::Eof => "end of input",
+        };
+        f.write_str(source)
+    }
+}
+
+/// Writes a command name with its backslash.
+///
+/// The tokenizer stores an unrecognized `\text{word}` as `text_word`, and does
+/// the same for `\mathrm`, `\mathbb`, and `\mathcal`. A plain command name
+/// never contains an underscore, so the braced form can be restored.
+fn write_command(f: &mut fmt::Formatter<'_>, name: &str) -> fmt::Result {
+    match name.split_once('_') {
+        Some((command, content)) => write!(f, "\\{command}{{{content}}}"),
+        None => write!(f, "\\{name}"),
+    }
 }
