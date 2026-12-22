@@ -18,19 +18,19 @@
 //!
 //! ## Examples
 //!
-//! ```ignore
-//! use mathlex::ast::{Expression, BinaryOp};
+//! ```
+//! use mathlex::ast::{BinaryOp, ExprKind, Expression};
 //!
 //! // 2 + 3 * 4 → "2 + 3 * 4" (no parens needed)
-//! let expr = ExprKind::Binary {
+//! let expr: Expression = ExprKind::Binary {
 //!     op: BinaryOp::Add,
 //!     left: Box::new(Expression::integer(2)),
 //!     right: Box::new(ExprKind::Binary {
 //!         op: BinaryOp::Mul,
 //!         left: Box::new(Expression::integer(3)),
 //!         right: Box::new(Expression::integer(4)),
-//!     }),
-//! };
+//!     }.into()),
+//! }.into();
 //! assert_eq!(format!("{}", expr), "2 + 3 * 4");
 //! ```
 

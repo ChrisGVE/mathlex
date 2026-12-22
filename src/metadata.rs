@@ -21,15 +21,16 @@
 //!
 //! ## Downstream Integration Pattern
 //!
-//! Since `Expression` nodes do not carry metadata inline, consumers should
-//! maintain a separate side-table to associate metadata with expressions:
+//! `Expression` nodes carry only string annotations, so consumers should
+//! maintain a separate side-table to associate typed metadata with expressions:
 //!
-//! ```ignore
+//! ```
 //! use std::collections::HashMap;
 //! use mathlex::metadata::ExpressionMetadata;
 //!
 //! // Consumers maintain a mapping from expression identity to metadata
 //! let mut metadata: HashMap<usize, ExpressionMetadata> = HashMap::new();
+//! metadata.insert(0, ExpressionMetadata::default());
 //! ```
 //!
 //! This design keeps the AST lightweight and allows different consumers
