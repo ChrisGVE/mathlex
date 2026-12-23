@@ -116,6 +116,7 @@ do {
 - Rationals: LaTeX `\frac{1}{2}`
 - Complex: via construction
 - Quaternions: via construction with basis vectors `i`, `j`, `k`
+- Vectors and matrices (plain text): `[1, 2, 3]`, `[[1, 2], [3, 4]]`
 
 ### Symbols
 - Variables: `x`, `y`, `theta`

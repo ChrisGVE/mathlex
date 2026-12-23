@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The plain-text parser accepts bracket literals: `[1, 2, 3]` parses to a
+  `Vector` and `[[1, 2], [3, 4]]` to a `Matrix`. Elements are full expressions.
+  Empty literals, rows of different lengths, rows mixed with plain elements, and
+  more than two levels of brackets are parse errors.
+
 ### Fixed
 
 - `parse_latex` accepts every function call that `to_latex` writes. New

@@ -3,6 +3,7 @@
 use super::*;
 
 mod basic;
+mod brackets;
 mod derivatives;
 mod domain;
 mod equation_system;
