@@ -8,7 +8,6 @@ license = "Apache-2.0"
 description = "Mathematical expression parser for LaTeX and plain text notation, producing a language-agnostic AST"
 repository = "https://github.com/ChrisGVE/mathlex"
 documentation = "https://docs.rs/mathlex"
-homepage = "https://github.com/ChrisGVE/mathlex"
 keywords = ["math", "parser", "latex", "ast", "expression"]
 categories = ["parsing", "mathematics", "science"]
 readme = "README.md"
@@ -24,11 +23,11 @@ ordered-float = "4"
 
 [features]
 default = []
-ffi = ["swift-bridge"]
+ffi = ["swift-bridge", "dep:swift-bridge-build"]
 serde = ["dep:serde", "dep:serde_json", "ordered-float/serde"]
 
 [build-dependencies]
-swift-bridge-build = "0.1"
+swift-bridge-build = { version = "0.1", optional = true }
 
 [dev-dependencies]
 proptest = "1.5"
