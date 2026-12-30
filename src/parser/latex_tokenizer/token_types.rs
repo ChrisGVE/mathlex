@@ -14,7 +14,7 @@ pub enum LatexToken {
     Letter(char),
     /// Explicit constant from \mathrm{e}, \mathrm{i}, \imath, \jmath
     ExplicitConstant(char),
-    /// NaN constant from \text{NaN}, \text{nan}, or \mathrm{NaN}
+    /// Case-insensitive NaN constant from \text or \mathrm
     NaNConstant,
 
     // Operators
@@ -70,7 +70,7 @@ pub enum LatexToken {
     Colon,
     /// Arrow (\to)
     To,
-    /// Infinity (\infty)
+    /// Infinity from \infty or a case-insensitive inf or infinity in \text or \mathrm
     Infty,
 
     // Multiple integrals

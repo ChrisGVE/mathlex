@@ -29,6 +29,19 @@ pub use tokenizer::tokenize;
 /// originated in the source text for error reporting.
 pub type Spanned<T> = (T, crate::error::Span);
 
+/// Match complete non-finite names in both plain text and braced LaTeX words.
+fn non_finite_constant(word: &str) -> Option<crate::ast::MathConstant> {
+    use crate::ast::MathConstant;
+
+    if word.eq_ignore_ascii_case("inf") || word.eq_ignore_ascii_case("infinity") {
+        Some(MathConstant::Infinity)
+    } else if word.eq_ignore_ascii_case("nan") {
+        Some(MathConstant::NaN)
+    } else {
+        None
+    }
+}
+
 /// Validates that all rows of a matrix have the same number of columns.
 ///
 /// Shared by the LaTeX matrix environments and the plain-text bracket literals.

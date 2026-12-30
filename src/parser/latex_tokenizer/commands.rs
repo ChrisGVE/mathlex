@@ -5,6 +5,16 @@ use crate::error::{ParseError, ParseResult, Span};
 use super::scanner::Tokenizer;
 use super::token_types::LatexToken;
 
+fn non_finite_token(word: &str) -> Option<LatexToken> {
+    use crate::ast::MathConstant;
+
+    match crate::parser::non_finite_constant(word) {
+        Some(MathConstant::Infinity) => Some(LatexToken::Infty),
+        Some(MathConstant::NaN) => Some(LatexToken::NaNConstant),
+        _ => None,
+    }
+}
+
 impl<'a> Tokenizer<'a> {
     /// Scans a braced word, returning its string content.
     ///
@@ -53,8 +63,7 @@ impl<'a> Tokenizer<'a> {
         Ok((word, Span::new(token_start, end)))
     }
 
-    /// Parses `\text{word}` and returns a `NaNConstant` token when the word is
-    /// `NaN` or `nan`, or a generic `Command` token otherwise.
+    /// Parses `\text{word}` as a non-finite constant or a generic command.
     pub(super) fn scan_text(
         &mut self,
         cmd_span: Span,
@@ -62,10 +71,8 @@ impl<'a> Tokenizer<'a> {
     ) -> ParseResult<(LatexToken, Span)> {
         let (word, word_span) = self.scan_braced_word(cmd_span, "text")?;
         let end = word_span.end;
-        let token = match word.as_str() {
-            "NaN" | "nan" => LatexToken::NaNConstant,
-            _ => LatexToken::Command(format!("text_{}", word)),
-        };
+        let token = non_finite_token(&word)
+            .unwrap_or_else(|| LatexToken::Command(format!("text_{}", word)));
         Ok((token, Span::new(token_start, end)))
     }
 
@@ -124,9 +131,9 @@ impl<'a> Tokenizer<'a> {
             }
             self.consume(); // consume }
             let end = self.position();
-            return match word.as_str() {
-                "NaN" | "nan" => Ok((LatexToken::NaNConstant, Span::new(token_start, end))),
-                _ => Ok((
+            return match non_finite_token(&word) {
+                Some(token) => Ok((token, Span::new(token_start, end))),
+                None => Ok((
                     LatexToken::Command(format!("mathrm_{}", word)),
                     Span::new(token_start, word_span),
                 )),

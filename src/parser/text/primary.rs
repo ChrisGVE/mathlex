@@ -301,9 +301,10 @@ impl TextParser {
             "pi" => ExprKind::Constant(MathConstant::Pi).into(),
             "e" => ExprKind::Constant(MathConstant::E).into(),
             "i" => ExprKind::Constant(MathConstant::I).into(),
-            "inf" => ExprKind::Constant(MathConstant::Infinity).into(),
-            "nan" | "NaN" => ExprKind::Constant(MathConstant::NaN).into(),
-            _ => ExprKind::Variable(name).into(),
+            _ => match crate::parser::non_finite_constant(&name) {
+                Some(constant) => ExprKind::Constant(constant).into(),
+                None => ExprKind::Variable(name).into(),
+            },
         }
     }
 }

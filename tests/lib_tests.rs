@@ -5,6 +5,38 @@ use mathlex::{
 };
 
 #[test]
+fn non_finite_constant_spellings() {
+    for (word, constant) in [
+        ("inf", MathConstant::Infinity),
+        ("INF", MathConstant::Infinity),
+        ("Infinity", MathConstant::Infinity),
+        ("infinity", MathConstant::Infinity),
+        ("nan", MathConstant::NaN),
+        ("NaN", MathConstant::NaN),
+        ("NAN", MathConstant::NaN),
+    ] {
+        let expected = Expression::constant(constant);
+        assert_eq!(parse(word).unwrap(), expected, "{word}");
+        for command in ["text", "mathrm"] {
+            let input = format!(r"\{command}{{{word}}}");
+            assert_eq!(parse_latex(&input).unwrap(), expected, "{input}");
+        }
+    }
+}
+
+#[test]
+fn non_finite_constant_boundaries() {
+    assert_eq!(
+        parse("-Infinity").unwrap(),
+        Expression::constant(MathConstant::NegInfinity)
+    );
+    assert_eq!(parse("2*infinity").unwrap(), parse("2*inf").unwrap());
+    for name in ["info", "nanny", "infinityx"] {
+        assert!(matches!(parse(name).unwrap().kind, ExprKind::Variable(s) if s == name));
+    }
+}
+
+#[test]
 fn test_version() {
     assert_eq!(mathlex::VERSION, env!("CARGO_PKG_VERSION"));
 }
